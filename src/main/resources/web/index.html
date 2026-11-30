@@ -89,10 +89,14 @@
       <div class="carte">
         <h2>Mes amis</h2>
         <div class="ligne">
-          <input id="nouvel-ami" placeholder="Nom de l'ami à ajouter">
-          <button onclick="ajouterAmi()">Ajouter</button>
+          <input id="nouvel-ami" placeholder="Nom de la personne">
+          <button onclick="demanderAmi()">Ajouter</button>
         </div>
         <ul id="amis" style="margin-top:10px"></ul>
+      </div>
+      <div class="carte">
+        <h2>Demandes d'ami</h2>
+        <ul id="demandes-amis"><li class="discret">Aucune demande.</li></ul>
       </div>
       <div class="carte">
         <h2>Demandes de message</h2>
@@ -231,13 +235,28 @@
   }
 
   // ---- Amis ----
-  function ajouterAmi() {
+  function demanderAmi() {
     essayer(async () => {
       await api("POST", "/api/amis", { ami: val("nouvel-ami") });
       document.getElementById("nouvel-ami").value = "";
-      await chargerAmis();
-      await chargerFil();
-    }, "Ami ajouté.");
+      await toutRafraichir();
+    }, "Demande d'ami envoyée.");
+  }
+
+  async function chargerDemandesAmis() {
+    const demandes = await api("GET", "/api/amis/demandes");
+    document.getElementById("demandes-amis").innerHTML = demandes.length === 0
+      ? '<li class="discret">Aucune demande.</li>'
+      : demandes.map(de => `<li class="ami"><span><strong>${echapper(de)}</strong> veut être votre ami</span><span>
+          <button class="petit" onclick="repondreAmi('${echapper(de)}', 'accepter')">Accepter</button>
+          <button class="secondaire petit" onclick="repondreAmi('${echapper(de)}', 'refuser')">Refuser</button></span></li>`).join("");
+  }
+
+  function repondreAmi(de, reponse) {
+    essayer(async () => {
+      await api("POST", "/api/amis/" + reponse, { de: de });
+      await toutRafraichir();
+    }, reponse === "accepter" ? "Vous êtes maintenant amis." : "Demande refusée.");
   }
 
   function supprimerAmi(nom) {
@@ -322,7 +341,7 @@
   function val(id) { return document.getElementById(id).value.trim(); }
 
   async function toutRafraichir() {
-    await Promise.all([chargerFil(), chargerAmis(), chargerDemandes(), chargerNotifications(), chargerConversation()]);
+    await Promise.all([chargerFil(), chargerAmis(), chargerDemandesAmis(), chargerDemandes(), chargerNotifications(), chargerConversation()]);
   }
 
   // Rafraîchissement automatique toutes les 3 secondes quand on est connecté

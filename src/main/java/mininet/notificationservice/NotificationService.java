@@ -52,7 +52,9 @@ public class NotificationService extends Composant implements ServiceNotificatio
                 }
             }
             // Pour les autres événements, le destinataire est écrit dans l'événement.
-            case Evenement.FRIEND_ADDED -> enregistrer(e.destinataire(), e.auteur() + " vous a ajouté en ami");
+            case Evenement.FRIEND_REQUEST_SENT ->
+                    enregistrer(e.destinataire(), e.auteur() + " vous a envoyé une demande d'ami");
+            case Evenement.FRIEND_ADDED -> enregistrer(e.destinataire(), e.auteur() + " est maintenant votre ami");
             case Evenement.MESSAGE_SENT -> enregistrer(e.destinataire(), e.auteur() + " vous a envoyé un message");
             case Evenement.MESSAGE_REQUEST_SENT ->
                     enregistrer(e.destinataire(), e.auteur() + " vous a envoyé une demande de message");

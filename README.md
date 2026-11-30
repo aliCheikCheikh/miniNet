@@ -63,7 +63,9 @@ Un même type de connecteur peut avoir plusieurs instances : `ConnecteurListeAmi
 | `POST /api/deconnexion` | se déconnecter |
 | `GET /api/fil` | posts de l'utilisateur et de ses amis |
 | `POST /api/posts` (texte) | publier |
-| `GET /api/amis`, `POST /api/amis` (ami), `DELETE /api/amis` (ami) | gérer ses amis |
+| `GET /api/amis`, `DELETE /api/amis` (ami) | voir ses amis, supprimer un ami |
+| `POST /api/amis` (ami) | envoyer une demande d'ami |
+| `GET /api/amis/demandes`, `POST /api/amis/accepter` (de), `POST /api/amis/refuser` (de) | demandes d'ami reçues, les accepter ou les refuser |
 | `POST /api/messages` (a, texte) | envoyer un message (ou une demande si non amis) |
 | `GET /api/messages` (avec) | conversation |
 | `GET /api/demandes`, `POST /api/demandes/accepter` (de) | demandes de message |
