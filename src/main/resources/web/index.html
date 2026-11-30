@@ -5,53 +5,54 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MiniNet</title>
 <style>
-  :root {
-    --fond: #f2f4f8; --carte: #ffffff; --texte: #1d2433; --discret: #6b7385;
-    --accent: #3b5bdb; --accent-clair: #e7ecff; --bord: #dde1ea; --erreur: #c92a2a; --ok: #2b8a3e;
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--fond); color: var(--texte); }
-  header { background: var(--accent); color: #fff; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; }
-  header h1 { margin: 0; font-size: 22px; }
-  header .moi { display: flex; gap: 12px; align-items: center; }
-  main { max-width: 1200px; margin: 24px auto; padding: 0 16px; }
-  .carte { background: var(--carte); border: 1px solid var(--bord); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
-  .carte h2 { margin: 0 0 12px; font-size: 17px; }
-  .grille { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 16px; align-items: start; }
-  @media (max-width: 900px) { .grille { grid-template-columns: 1fr; } }
-  input, textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--bord); border-radius: 6px; font: inherit; }
-  textarea { resize: vertical; min-height: 60px; }
-  button { background: var(--accent); color: #fff; border: 0; border-radius: 6px; padding: 8px 14px; font: inherit; cursor: pointer; }
-  button.secondaire { background: var(--accent-clair); color: var(--accent); }
-  button.petit { padding: 4px 8px; font-size: 13px; }
-  .ligne { display: flex; gap: 8px; margin-top: 8px; }
+  /* Mise en page simple : une barre en haut, un menu à gauche, une rubrique affichée à la fois. */
+  body { margin: 0; font-family: Verdana, Arial, sans-serif; font-size: 14px; background: #ffffff; color: #222222; }
+  a { color: #1f4e79; }
+  header { background: #1f4e79; color: #ffffff; padding: 8px 20px; display: flex; justify-content: space-between; align-items: center; }
+  header h1 { margin: 0; font-size: 20px; letter-spacing: 1px; }
+  header a { color: #ffffff; }
+  main { max-width: 960px; margin: 0 auto; padding: 16px 20px; }
+  h2 { font-size: 16px; color: #1f4e79; border-bottom: 1px solid #1f4e79; padding-bottom: 4px; margin: 20px 0 10px; }
+  h2:first-child { margin-top: 0; }
+  label { display: block; margin: 8px 0 2px; }
+  input, textarea { width: 100%; box-sizing: border-box; padding: 5px; border: 1px solid #999999; font: inherit; }
+  textarea { height: 60px; resize: vertical; }
+  button { background: #e8e8e8; border: 1px solid #888888; padding: 4px 12px; font: inherit; cursor: pointer; }
+  button:hover { background: #d8d8d8; }
+  button.principal { background: #1f4e79; border-color: #1f4e79; color: #ffffff; }
+  .ligne { display: flex; gap: 6px; margin-top: 6px; }
   .ligne input { flex: 1; }
-  .post { border-top: 1px solid var(--bord); padding: 10px 0; }
-  .post .entete, .discret { color: var(--discret); font-size: 13px; }
-  .post .auteur { font-weight: 600; color: var(--texte); }
+  .discret, .post .entete { color: #777777; font-size: 12px; }
+  .post { border-bottom: 1px dotted #bbbbbb; padding: 8px 0; }
+  .post .auteur { font-weight: bold; color: #1f4e79; }
   .post p { margin: 4px 0 0; white-space: pre-wrap; }
   ul { list-style: none; padding: 0; margin: 0; }
-  li.ami { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-top: 1px solid var(--bord); }
-  .conversation { max-height: 260px; overflow-y: auto; border: 1px solid var(--bord); border-radius: 6px; padding: 8px; margin: 8px 0; background: #fafbfd; }
-  .bulle { margin: 4px 0; padding: 6px 10px; border-radius: 10px; max-width: 85%; }
-  .bulle.moi { background: var(--accent-clair); margin-left: auto; }
-  .bulle.autre { background: #eef0f4; }
-  .bulle .statut { font-size: 11px; color: var(--discret); }
-  .notif { padding: 6px 0; border-top: 1px solid var(--bord); font-size: 14px; }
-  .message-flash { padding: 8px 12px; border-radius: 6px; margin-bottom: 12px; display: none; }
-  .message-flash.erreur { display: block; background: #ffe3e3; color: var(--erreur); }
-  .message-flash.ok { display: block; background: #d3f9d8; color: var(--ok); }
-  #accueil { max-width: 380px; margin: 60px auto; }
-  #accueil p { color: var(--discret); }
+  li.ami { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; border-bottom: 1px dotted #bbbbbb; }
+  li.ami button { font-size: 12px; padding: 2px 8px; margin-left: 4px; }
+  .conversation { height: 240px; overflow-y: auto; border: 1px solid #999999; padding: 6px; margin: 8px 0; }
+  .bulle { margin: 3px 0; }
+  .bulle.moi { text-align: right; }
+  .bulle .qui { font-weight: bold; }
+  .bulle .statut { font-size: 11px; color: #777777; }
+  .notif { padding: 5px 0; border-bottom: 1px dotted #bbbbbb; }
+  .message-flash { padding: 6px 10px; margin-bottom: 12px; border: 1px solid; display: none; }
+  .message-flash.erreur { display: block; background: #fdeaea; border-color: #b00020; color: #b00020; }
+  .message-flash.ok { display: block; background: #eaf6ea; border-color: #2e7d32; color: #2e7d32; }
+  #accueil { max-width: 340px; margin: 40px auto; border: 1px solid #999999; padding: 16px 20px 20px; }
+  #appli { display: flex; gap: 24px; }
+  nav { width: 180px; flex-shrink: 0; }
+  nav a { display: block; padding: 6px 8px; text-decoration: none; border-bottom: 1px solid #dddddd; }
+  nav a.actif { background: #1f4e79; color: #ffffff; }
+  #contenu { flex: 1; min-width: 0; }
+  @media (max-width: 700px) { #appli { flex-direction: column; } nav { width: auto; } }
   .cache { display: none !important; }
 </style>
 </head>
 <body>
 <header>
   <h1>MiniNet</h1>
-  <div class="moi cache" id="barre-moi">
-    <span>Connecté : <strong id="nom-moi"></strong></span>
-    <button class="secondaire petit" onclick="deconnexion()">Se déconnecter</button>
+  <div id="barre-moi" class="cache">
+    <strong id="nom-moi"></strong> | <a href="#" onclick="deconnexion(); return false;">Se déconnecter</a>
   </div>
 </header>
 
@@ -59,65 +60,64 @@
   <div id="flash" class="message-flash"></div>
 
   <!-- Connexion / inscription -->
-  <section id="accueil" class="carte">
-    <h2>Bienvenue sur MiniNet</h2>
-    <p>Connectez-vous ou créez un compte.</p>
-    <input id="nom" placeholder="Nom d'utilisateur" autocomplete="username">
-    <div style="height:8px"></div>
-    <input id="mdp" type="password" placeholder="Mot de passe" autocomplete="current-password">
+  <section id="accueil">
+    <h2>Connexion</h2>
+    <label for="nom">Nom d'utilisateur</label>
+    <input id="nom" autocomplete="username">
+    <label for="mdp">Mot de passe</label>
+    <input id="mdp" type="password" autocomplete="current-password">
     <div class="ligne">
-      <button onclick="connexion()">Se connecter</button>
-      <button class="secondaire" onclick="inscription()">Créer un compte</button>
+      <button class="principal" onclick="connexion()">Se connecter</button>
+      <button onclick="inscription()">Créer un compte</button>
     </div>
   </section>
 
-  <!-- Application -->
-  <section id="appli" class="grille cache">
-    <div>
-      <div class="carte">
+  <!-- Application : un menu, et une rubrique affichée à la fois -->
+  <section id="appli" class="cache">
+    <nav>
+      <a href="#" id="menu-fil" class="actif" onclick="afficher('fil'); return false;">Fil d'actualité</a>
+      <a href="#" id="menu-amis" onclick="afficher('amis'); return false;">Amis <span id="nb-demandes-amis"></span></a>
+      <a href="#" id="menu-messages" onclick="afficher('messages'); return false;">Messages <span id="nb-demandes"></span></a>
+      <a href="#" id="menu-notifications" onclick="afficher('notifications'); return false;">Notifications</a>
+    </nav>
+
+    <div id="contenu">
+      <div id="rubrique-fil">
         <h2>Publier</h2>
         <textarea id="texte-post" placeholder="Quoi de neuf ?"></textarea>
-        <div class="ligne"><button onclick="publier()">Publier</button></div>
-      </div>
-      <div class="carte">
+        <div class="ligne"><button class="principal" onclick="publier()">Publier</button></div>
         <h2>Fil d'actualité</h2>
         <div id="fil"><p class="discret">Aucun post pour l'instant.</p></div>
       </div>
-    </div>
 
-    <div>
-      <div class="carte">
-        <h2>Mes amis</h2>
+      <div id="rubrique-amis" class="cache">
+        <h2>Ajouter un ami</h2>
         <div class="ligne">
           <input id="nouvel-ami" placeholder="Nom de la personne">
-          <button onclick="demanderAmi()">Ajouter</button>
+          <button class="principal" onclick="demanderAmi()">Envoyer une demande</button>
         </div>
-        <ul id="amis" style="margin-top:10px"></ul>
-      </div>
-      <div class="carte">
-        <h2>Demandes d'ami</h2>
+        <h2>Demandes d'ami reçues</h2>
         <ul id="demandes-amis"><li class="discret">Aucune demande.</li></ul>
+        <h2>Mes amis</h2>
+        <ul id="amis"></ul>
       </div>
-      <div class="carte">
+
+      <div id="rubrique-messages" class="cache">
         <h2>Demandes de message</h2>
         <ul id="demandes"><li class="discret">Aucune demande.</li></ul>
-      </div>
-    </div>
-
-    <div>
-      <div class="carte">
-        <h2>Messages</h2>
+        <h2>Conversation</h2>
         <div class="ligne">
           <input id="interlocuteur" placeholder="Écrire à (nom)">
-          <button class="secondaire" onclick="ouvrirConversation()">Ouvrir</button>
+          <button onclick="ouvrirConversation()">Ouvrir</button>
         </div>
         <div class="conversation" id="conversation"><p class="discret">Choisissez un ami ou tapez un nom.</p></div>
         <div class="ligne">
           <input id="texte-message" placeholder="Votre message" onkeydown="if (event.key === 'Enter') envoyerMessage()">
-          <button onclick="envoyerMessage()">Envoyer</button>
+          <button class="principal" onclick="envoyerMessage()">Envoyer</button>
         </div>
       </div>
-      <div class="carte">
+
+      <div id="rubrique-notifications" class="cache">
         <h2>Notifications</h2>
         <div id="notifications"><p class="discret">Aucune notification.</p></div>
       </div>
@@ -208,6 +208,14 @@
     document.getElementById("accueil").classList.remove("cache");
   }
 
+  // Affiche une seule rubrique (fil, amis, messages ou notifications) et met le menu à jour.
+  function afficher(rubrique) {
+    for (const r of ["fil", "amis", "messages", "notifications"]) {
+      document.getElementById("rubrique-" + r).classList.toggle("cache", r !== rubrique);
+      document.getElementById("menu-" + r).classList.toggle("actif", r === rubrique);
+    }
+  }
+
   async function entrer() {
     const r = await api("GET", "/api/moi");
     moi = r.nom;
@@ -215,6 +223,7 @@
     document.getElementById("accueil").classList.add("cache");
     document.getElementById("appli").classList.remove("cache");
     document.getElementById("barre-moi").classList.remove("cache");
+    afficher("fil");
     await toutRafraichir();
   }
 
@@ -245,11 +254,12 @@
 
   async function chargerDemandesAmis() {
     const demandes = await api("GET", "/api/amis/demandes");
+    document.getElementById("nb-demandes-amis").textContent = demandes.length ? "(" + demandes.length + ")" : "";
     document.getElementById("demandes-amis").innerHTML = demandes.length === 0
       ? '<li class="discret">Aucune demande.</li>'
       : demandes.map(de => `<li class="ami"><span><strong>${echapper(de)}</strong> veut être votre ami</span><span>
-          <button class="petit" onclick="repondreAmi('${echapper(de)}', 'accepter')">Accepter</button>
-          <button class="secondaire petit" onclick="repondreAmi('${echapper(de)}', 'refuser')">Refuser</button></span></li>`).join("");
+          <button class="principal" onclick="repondreAmi('${echapper(de)}', 'accepter')">Accepter</button>
+          <button onclick="repondreAmi('${echapper(de)}', 'refuser')">Refuser</button></span></li>`).join("");
   }
 
   function repondreAmi(de, reponse) {
@@ -272,12 +282,13 @@
     document.getElementById("amis").innerHTML = amis.length === 0
       ? '<li class="discret">Pas encore d\'amis.</li>'
       : amis.map(a => `<li class="ami"><span>${echapper(a)}</span><span>
-          <button class="secondaire petit" onclick="choisir('${echapper(a)}')">Message</button>
-          <button class="secondaire petit" onclick="supprimerAmi('${echapper(a)}')">Retirer</button></span></li>`).join("");
+          <button onclick="choisir('${echapper(a)}')">Message</button>
+          <button onclick="supprimerAmi('${echapper(a)}')">Retirer</button></span></li>`).join("");
   }
 
   // ---- Messages ----
   function choisir(nom) {
+    afficher("messages");
     document.getElementById("interlocuteur").value = nom;
     ouvrirConversation();
   }
@@ -295,7 +306,7 @@
       ? `<p class="discret">Aucun message avec ${echapper(interlocuteur)}.</p>`
       : messages.map(m => {
           const statut = m.statut === "demande" ? '<div class="statut">demande de message, en attente</div>' : "";
-          return `<div class="bulle ${m.de === moi ? "moi" : "autre"}">${echapper(m.texte)}${statut}</div>`;
+          return `<div class="bulle ${m.de === moi ? "moi" : "autre"}"><span class="qui">${echapper(m.de)} :</span> ${echapper(m.texte)}${statut}</div>`;
         }).join("");
     zone.scrollTop = zone.scrollHeight;
   }
@@ -315,10 +326,11 @@
     const parAuteur = {};
     demandes.forEach(d => (parAuteur[d.de] = parAuteur[d.de] || []).push(d.texte));
     const auteurs = Object.keys(parAuteur);
+    document.getElementById("nb-demandes").textContent = auteurs.length ? "(" + auteurs.length + ")" : "";
     document.getElementById("demandes").innerHTML = auteurs.length === 0
       ? '<li class="discret">Aucune demande.</li>'
       : auteurs.map(de => `<li class="ami"><span><strong>${echapper(de)}</strong> : ${echapper(parAuteur[de].join(" / "))}</span>
-          <button class="petit" onclick="accepter('${echapper(de)}')">Accepter</button></li>`).join("");
+          <button class="principal" onclick="accepter('${echapper(de)}')">Accepter</button></li>`).join("");
   }
 
   function accepter(de) {
