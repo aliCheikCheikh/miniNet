@@ -1,0 +1,174 @@
+// MiniNet - description ACME de l'architecture
+// Projet ASA - ALMA M2 2025/2026
+//
+// Conventions de nommage des ports :
+//   fournit_xxx  : service fourni par le composant
+//   requiert_xxx : service requis par le composant
+//   eventsOut / eventsIn : publication / reception d'evenements (bus C6)
+// Les numeros de connecteurs (C1 a C21) sont ceux des diagrammes UML.
+
+System MiniNet = {
+
+    Component WebClient = {
+        Port requiert_api;
+    };
+
+    Component MiniNetServer = {
+        Port receiveRequest;
+
+        Representation {
+            System ServerDetail = {
+
+                Component ApiGateway = {
+                    Port fournit_api;
+                    Port requiert_estConnecte;          // verifiee avant chaque requete
+                    Port requiert_auth;
+                    Port requiert_inscription;
+                    Port requiert_posts;
+                    Port requiert_amis;
+                    Port requiert_messages;
+                    Port requiert_notifications;
+                };
+
+                Component AuthManager = {
+                    Port fournit_auth;                  // connexion / deconnexion
+                    Port fournit_estConnecte;
+                    Port requiert_verifIdentifiants;
+                };
+
+                Component UserManager = {
+                    Port fournit_inscription;
+                    Port fournit_existe;
+                    Port fournit_verifIdentifiants;
+                    Port requiert_stockage;             // table users
+                };
+
+                Component PostManager = {
+                    Port fournit_posts;                 // publier, consulter le fil
+                    Port requiert_listeAmis;
+                    Port requiert_stockage;             // table posts
+                    Port eventsOut;                     // PostPublished
+                };
+
+                Component FriendManager = {
+                    Port fournit_amis;                  // ajouter / supprimer un ami
+                    Port fournit_listeAmis;
+                    Port fournit_sontAmis;
+                    Port requiert_existe;
+                    Port requiert_stockage;             // table friendships
+                    Port eventsOut;                     // FriendAdded
+                };
+
+                Component MessageManager = {
+                    Port fournit_messages;              // envoyer, lire, accepter une demande
+                    Port requiert_sontAmis;
+                    Port requiert_ajoutAmi;             // demande de message acceptee
+                    Port requiert_existe;
+                    Port requiert_stockage;             // table messages
+                    Port eventsOut;                     // MessageSent, MessageRequestSent
+                };
+
+                Component NotificationService = {
+                    Port fournit_notifications;
+                    Port eventsIn;
+                    Port requiert_listeAmis;
+                    Port requiert_stockage;             // table notifications
+                };
+
+                Component Storage = {
+                    Port fournit_stockage;              // acces a la base SQLite
+                };
+
+                // Connecteurs entre composants metier
+                Connector C1  = { Roles { caller, called }; Property mode = "synchrone"; Property service = "liste des amis"; };
+                Connector C2  = { Roles { caller, called }; Property mode = "synchrone"; Property service = "utilisateur existe"; };
+                Connector C3  = { Roles { caller, called }; Property mode = "synchrone"; Property service = "utilisateur existe"; };
+                Connector C5  = { Roles { caller, called }; Property mode = "synchrone"; Property service = "verification identifiants"; };
+                Connector C6  = {
+                    Roles { publisherPost, publisherFriend, publisherMessage, subscriber };
+                    Property mode = "asynchrone publish/subscribe";
+                    Property evenements = "PostPublished, FriendAdded, MessageSent, MessageRequestSent";
+                };
+                Connector C7  = { Roles { caller, called }; Property mode = "synchrone"; Property service = "liste des amis"; };
+                Connector C20 = { Roles { caller, called }; Property mode = "synchrone"; Property service = "sont amis"; };
+                Connector C21 = { Roles { caller, called }; Property mode = "synchrone"; Property service = "creer une amitie"; };
+
+                // Connecteurs ApiGateway -> composants metier
+                Connector C4  = { Roles { caller, called }; Property mode = "synchrone"; Property service = "utilisateur connecte"; };
+                Connector C9  = { Roles { caller, called }; Property mode = "synchrone"; Property service = "authentification"; };
+                Connector C10 = { Roles { caller, called }; Property mode = "synchrone"; Property service = "inscription"; };
+                Connector C11 = { Roles { caller, called }; Property mode = "synchrone"; Property service = "publications"; };
+                Connector C12 = { Roles { caller, called }; Property mode = "synchrone"; Property service = "amis"; };
+                Connector C13 = { Roles { caller, called }; Property mode = "synchrone"; Property service = "messages"; };
+                Connector C14 = { Roles { caller, called }; Property mode = "synchrone"; Property service = "notifications"; };
+
+                // Connecteurs composants -> Storage
+                Connector C15 = { Roles { caller, called }; Property mode = "synchrone SQL"; Property service = "users"; };
+                Connector C16 = { Roles { caller, called }; Property mode = "synchrone SQL"; Property service = "posts"; };
+                Connector C17 = { Roles { caller, called }; Property mode = "synchrone SQL"; Property service = "friendships"; };
+                Connector C18 = { Roles { caller, called }; Property mode = "synchrone SQL"; Property service = "messages"; };
+                Connector C19 = { Roles { caller, called }; Property mode = "synchrone SQL"; Property service = "notifications"; };
+
+                Attachments {
+                    PostManager.requiert_listeAmis            to C1.caller;
+                    FriendManager.fournit_listeAmis           to C1.called;
+                    FriendManager.requiert_existe             to C2.caller;
+                    UserManager.fournit_existe                to C2.called;
+                    MessageManager.requiert_existe            to C3.caller;
+                    UserManager.fournit_existe                to C3.called;
+                    AuthManager.requiert_verifIdentifiants    to C5.caller;
+                    UserManager.fournit_verifIdentifiants     to C5.called;
+
+                    PostManager.eventsOut                     to C6.publisherPost;
+                    FriendManager.eventsOut                   to C6.publisherFriend;
+                    MessageManager.eventsOut                  to C6.publisherMessage;
+                    NotificationService.eventsIn              to C6.subscriber;
+
+                    NotificationService.requiert_listeAmis    to C7.caller;
+                    FriendManager.fournit_listeAmis           to C7.called;
+                    MessageManager.requiert_sontAmis          to C20.caller;
+                    FriendManager.fournit_sontAmis            to C20.called;
+                    MessageManager.requiert_ajoutAmi          to C21.caller;
+                    FriendManager.fournit_amis                to C21.called;
+
+                    ApiGateway.requiert_estConnecte           to C4.caller;
+                    AuthManager.fournit_estConnecte           to C4.called;
+                    ApiGateway.requiert_auth                  to C9.caller;
+                    AuthManager.fournit_auth                  to C9.called;
+                    ApiGateway.requiert_inscription           to C10.caller;
+                    UserManager.fournit_inscription           to C10.called;
+                    ApiGateway.requiert_posts                 to C11.caller;
+                    PostManager.fournit_posts                 to C11.called;
+                    ApiGateway.requiert_amis                  to C12.caller;
+                    FriendManager.fournit_amis                to C12.called;
+                    ApiGateway.requiert_messages              to C13.caller;
+                    MessageManager.fournit_messages           to C13.called;
+                    ApiGateway.requiert_notifications         to C14.caller;
+                    NotificationService.fournit_notifications to C14.called;
+
+                    UserManager.requiert_stockage             to C15.caller;
+                    Storage.fournit_stockage                  to C15.called;
+                    PostManager.requiert_stockage             to C16.caller;
+                    Storage.fournit_stockage                  to C16.called;
+                    FriendManager.requiert_stockage           to C17.caller;
+                    Storage.fournit_stockage                  to C17.called;
+                    MessageManager.requiert_stockage          to C18.caller;
+                    Storage.fournit_stockage                  to C18.called;
+                    NotificationService.requiert_stockage     to C19.caller;
+                    Storage.fournit_stockage                  to C19.called;
+                };
+            };
+
+            Bindings {
+                receiveRequest to ApiGateway.fournit_api;
+            };
+        };
+    };
+
+    Connector C8 = { Roles { caller, called }; Property mode = "synchrone REST (HTTP/JSON)"; };
+
+    Attachments {
+        WebClient.requiert_api       to C8.caller;
+        MiniNetServer.receiveRequest to C8.called;
+    };
+}
