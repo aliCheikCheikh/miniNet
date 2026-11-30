@@ -88,10 +88,7 @@
     <div>
       <div class="carte">
         <h2>Mes amis</h2>
-        <div class="ligne">
-          <input id="nouvel-ami" placeholder="Nom de l'ami à ajouter">
-          <button onclick="ajouterAmi()">Ajouter</button>
-        </div>
+        <p class="discret">Pour devenir amis : envoyez un message à quelqu'un, il devient votre ami quand il accepte la demande.</p>
         <ul id="amis" style="margin-top:10px"></ul>
       </div>
       <div class="carte">
@@ -231,15 +228,6 @@
   }
 
   // ---- Amis ----
-  function ajouterAmi() {
-    essayer(async () => {
-      await api("POST", "/api/amis", { ami: val("nouvel-ami") });
-      document.getElementById("nouvel-ami").value = "";
-      await chargerAmis();
-      await chargerFil();
-    }, "Ami ajouté.");
-  }
-
   function supprimerAmi(nom) {
     essayer(async () => {
       await api("DELETE", "/api/amis", { ami: nom });

@@ -51,7 +51,7 @@ System MiniNet = {
                 };
 
                 Component FriendManager = {
-                    Port fournit_amis;                  // ajouter / supprimer un ami
+                    Port fournit_amis;                  // ajouter (seulement via C21) / supprimer un ami
                     Port fournit_listeAmis;
                     Port fournit_sontAmis;
                     Port requiert_existe;

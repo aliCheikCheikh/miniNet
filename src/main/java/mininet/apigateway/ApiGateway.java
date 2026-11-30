@@ -95,10 +95,6 @@ public class ApiGateway extends Composant implements ServiceApi {
                     yield Reponse.ok(Map.of("ok", true));
                 }
                 case "GET /api/amis" -> Reponse.ok(requiertAmis.mesAmis(moi));
-                case "POST /api/amis" -> {
-                    requiertAmis.ajouterAmi(moi, r.parametre("ami"));
-                    yield Reponse.ok(Map.of("ok", true));
-                }
                 case "DELETE /api/amis" -> {
                     requiertAmis.supprimerAmi(moi, r.parametre("ami"));
                     yield Reponse.ok(Map.of("ok", true));
