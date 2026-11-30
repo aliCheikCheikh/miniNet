@@ -84,7 +84,7 @@
     <div id="contenu">
       <div id="rubrique-fil">
         <h2>Publier</h2>
-        <textarea id="texte-post" placeholder="Quoi de neuf ?"></textarea>
+        <textarea id="texte-post" placeholder="Quoi de neuf ? (texte, lien ou adresse d'une image)"></textarea>
         <div class="ligne"><button class="principal" onclick="publier()">Publier</button></div>
         <h2>Fil d'actualité</h2>
         <div id="fil"><p class="discret">Aucun post pour l'instant.</p></div>
@@ -152,6 +152,15 @@
     zone.className = "message-flash " + type;
     clearTimeout(flash.minuteur);
     flash.minuteur = setTimeout(() => zone.className = "message-flash", 3500);
+  }
+
+  // Un post est un message court : du texte, un lien ou une image (sujet, point 2).
+  // Les adresses http(s) deviennent des liens cliquables ; une adresse d'image (.png, .jpg, .gif...) est affichée.
+  function enrichir(texte) {
+    return echapper(texte).replace(/https?:\/\/[^\s"'<>]+/g, url =>
+      /\.(png|jpe?g|gif|webp)(\?[^\s]*)?$/i.test(url)
+        ? `<br><a href="${url}" target="_blank" rel="noopener"><img src="${url}" alt="image" style="max-width:100%;max-height:300px;margin-top:4px"></a>`
+        : `<a href="${url}" target="_blank" rel="noopener">${url}</a>`);
   }
 
   function echapper(texte) {
@@ -240,7 +249,7 @@
     const posts = await api("GET", "/api/fil");
     document.getElementById("fil").innerHTML = posts.length === 0
       ? '<p class="discret">Aucun post pour l\'instant. Publiez ou ajoutez des amis.</p>'
-      : posts.map(p => `<div class="post"><div class="entete"><span class="auteur">${echapper(p.auteur)}</span> · ${echapper(p.date)}</div><p>${echapper(p.texte)}</p></div>`).join("");
+      : posts.map(p => `<div class="post"><div class="entete"><span class="auteur">${echapper(p.auteur)}</span> · ${echapper(p.date)}</div><p>${enrichir(p.texte)}</p></div>`).join("");
   }
 
   // ---- Amis ----
