@@ -43,7 +43,7 @@
   .message-flash.ok { display: block; background: #d3f9d8; color: var(--ok); }
   #accueil { max-width: 380px; margin: 60px auto; }
   #accueil p { color: var(--discret); }
-  .cache { display: none; }
+  .cache { display: none !important; }
 </style>
 </head>
 <body>
@@ -166,13 +166,24 @@
   }
 
   // ---- Connexion ----
+  // Vérifie que le nom et le mot de passe sont remplis avant d'appeler le serveur.
+  function champsRemplis() {
+    if (!val("nom") || !val("mdp")) {
+      flash("Remplissez le nom d'utilisateur et le mot de passe.", "erreur");
+      return false;
+    }
+    return true;
+  }
+
   function inscription() {
+    if (!champsRemplis()) return;
     essayer(async () => {
       await api("POST", "/api/inscription", { nom: val("nom"), motDePasse: val("mdp") });
     }, "Compte créé, vous pouvez vous connecter.");
   }
 
   function connexion() {
+    if (!champsRemplis()) return;
     essayer(async () => {
       const r = await api("POST", "/api/connexion", { nom: val("nom"), motDePasse: val("mdp") });
       jeton = r.jeton;
