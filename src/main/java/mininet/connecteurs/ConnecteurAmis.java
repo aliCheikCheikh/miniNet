@@ -16,6 +16,26 @@ public class ConnecteurAmis extends ConnecteurSynchrone<ServiceAmis> implements 
     }
 
     @Override
+    public void demanderAmi(String de, String a) {
+        glue("demanderAmi(" + de + ", " + a + ")").demanderAmi(de, a);
+    }
+
+    @Override
+    public List<String> demandesAmis(String utilisateur) {
+        return glue("demandesAmis(" + utilisateur + ")").demandesAmis(utilisateur);
+    }
+
+    @Override
+    public void accepterAmi(String utilisateur, String de) {
+        glue("accepterAmi(" + utilisateur + ", " + de + ")").accepterAmi(utilisateur, de);
+    }
+
+    @Override
+    public void refuserAmi(String utilisateur, String de) {
+        glue("refuserAmi(" + utilisateur + ", " + de + ")").refuserAmi(utilisateur, de);
+    }
+
+    @Override
     public void ajouterAmi(String utilisateur, String ami) {
         glue("ajouterAmi(" + utilisateur + ", " + ami + ")").ajouterAmi(utilisateur, ami);
     }

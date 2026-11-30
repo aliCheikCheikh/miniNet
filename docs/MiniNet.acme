@@ -51,12 +51,12 @@ System MiniNet = {
                 };
 
                 Component FriendManager = {
-                    Port fournit_amis;                  // ajouter (seulement via C21) / supprimer un ami
+                    Port fournit_amis;                  // demandes d'ami (envoyer, accepter, refuser), ajouter, supprimer
                     Port fournit_listeAmis;
                     Port fournit_sontAmis;
                     Port requiert_existe;
-                    Port requiert_stockage;             // table friendships
-                    Port eventsOut;                     // FriendAdded
+                    Port requiert_stockage;             // tables friendships, friend_requests
+                    Port eventsOut;                     // FriendRequestSent, FriendAdded
                 };
 
                 Component MessageManager = {
@@ -87,7 +87,7 @@ System MiniNet = {
                 Connector C6  = {
                     Roles { publisherPost, publisherFriend, publisherMessage, subscriber };
                     Property mode = "asynchrone publish/subscribe";
-                    Property evenements = "PostPublished, FriendAdded, MessageSent, MessageRequestSent";
+                    Property evenements = "PostPublished, FriendRequestSent, FriendAdded, MessageSent, MessageRequestSent";
                 };
                 Connector C7  = { Roles { caller, called }; Property mode = "synchrone"; Property service = "liste des amis"; };
                 Connector C20 = { Roles { caller, called }; Property mode = "synchrone"; Property service = "sont amis"; };
@@ -105,7 +105,7 @@ System MiniNet = {
                 // Connecteurs composants -> Storage
                 Connector C15 = { Roles { caller, called }; Property mode = "synchrone SQL"; Property service = "users"; };
                 Connector C16 = { Roles { caller, called }; Property mode = "synchrone SQL"; Property service = "posts"; };
-                Connector C17 = { Roles { caller, called }; Property mode = "synchrone SQL"; Property service = "friendships"; };
+                Connector C17 = { Roles { caller, called }; Property mode = "synchrone SQL"; Property service = "friendships, friend_requests"; };
                 Connector C18 = { Roles { caller, called }; Property mode = "synchrone SQL"; Property service = "messages"; };
                 Connector C19 = { Roles { caller, called }; Property mode = "synchrone SQL"; Property service = "notifications"; };
 
