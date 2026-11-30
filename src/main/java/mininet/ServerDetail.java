@@ -63,7 +63,7 @@ public class ServerDetail {
     // Connecteurs composants → Storage
     private final ConnecteurStockage c15 = new ConnecteurStockage("C15", "users");
     private final ConnecteurStockage c16 = new ConnecteurStockage("C16", "posts");
-    private final ConnecteurStockage c17 = new ConnecteurStockage("C17", "friendships");
+    private final ConnecteurStockage c17 = new ConnecteurStockage("C17", "friendships, friend_requests");
     private final ConnecteurStockage c18 = new ConnecteurStockage("C18", "messages");
     private final ConnecteurStockage c19 = new ConnecteurStockage("C19", "notifications");
 
