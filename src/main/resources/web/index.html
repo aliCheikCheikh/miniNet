@@ -22,10 +22,20 @@
   button.principal { background: #1f4e79; border-color: #1f4e79; color: #ffffff; }
   .ligne { display: flex; gap: 6px; margin-top: 6px; }
   .ligne input { flex: 1; }
-  .discret, .post .entete { color: #777777; font-size: 12px; }
-  .post { border-bottom: 1px dotted #bbbbbb; padding: 8px 0; }
-  .post .auteur { font-weight: bold; color: #1f4e79; }
-  .post p { margin: 4px 0 0; white-space: pre-wrap; }
+  .discret { color: #777777; font-size: 12px; }
+  /* Rahaf : chaque post dans une carte, comme sur Facebook */
+  .post { background: #ffffff; border: 1px solid #dddfe2; border-radius: 10px; padding: 12px 16px;
+          margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); }
+  .post .entete { display: flex; align-items: center; gap: 10px; }
+  .post .auteur { font-weight: bold; color: #1f4e79; font-size: 14px; }
+  .post .quand { color: #65676b; font-size: 12px; }
+  .post p { margin: 10px 0 0; white-space: pre-wrap; line-height: 1.4; }
+  .post img { max-width: 100%; border-radius: 8px; margin-top: 6px; }
+  /* Rahaf : rond coloré avec l'initiale de l'auteur */
+  .avatar { width: 40px; height: 40px; border-radius: 50%; color: #ffffff; font-weight: bold; font-size: 16px;
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  /* Rahaf : fond gris derrière les cartes, pour qu'elles ressortent */
+  #fil { background: #f0f2f5; padding: 12px; border-radius: 10px; }
   ul { list-style: none; padding: 0; margin: 0; }
   li.ami { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; border-bottom: 1px dotted #bbbbbb; }
   li.ami button { font-size: 12px; padding: 2px 8px; margin-left: 4px; }
@@ -251,7 +261,13 @@
     const posts = await api("GET", "/api/fil");
     document.getElementById("fil").innerHTML = posts.length === 0
       ? '<p class="discret">Aucun post pour l\'instant. Publiez ou ajoutez des amis.</p>'
-      : posts.map(p => `<div class="post"><div class="entete"><span class="auteur">${echapper(p.auteur)}</span> · ${echapper(p.date)}</div><p>${enrichir(p.texte)}</p></div>`).join("");
+      // Rahaf : un post = une carte (avatar + nom + date relative, puis le texte)
+      : posts.map(p => `<div class="post">
+          <div class="entete">${avatar(p.auteur)}
+            <div><div class="auteur">${echapper(p.auteur)}</div><div class="quand" title="${echapper(p.date)}">${ilYa(p.date)}</div></div>
+          </div>
+          <p>${enrichir(p.texte)}</p>
+        </div>`).join("");
   }
 
   // ---- Amis ----
@@ -385,6 +401,27 @@
   }
 
   // ---- Divers ----
+  // Rahaf : rond avec l'initiale ; la couleur est calculée à partir du nom, donc toujours la même pour une personne
+  function avatar(nom) {
+    let h = 0;
+    for (const c of nom) h = (h * 31 + c.charCodeAt(0)) % 360;
+    return `<span class="avatar" style="background:hsl(${h},60%,50%)">${echapper(nom.charAt(0).toUpperCase())}</span>`;
+  }
+
+  // Rahaf : transforme "2026-12-04 14:35:44" en "il y a 2 heures" (comme Instagram / Facebook)
+  function ilYa(date) {
+    const secondes = Math.floor((Date.now() - new Date(date.replace(" ", "T"))) / 1000);
+    const minutes = Math.floor(secondes / 60), heures = Math.floor(minutes / 60);
+    const jours = Math.floor(heures / 24), mois = Math.floor(jours / 30), ans = Math.floor(jours / 365);
+    const pluriel = (n, mot) => `il y a ${n} ${mot}${n > 1 && !mot.endsWith("s") ? "s" : ""}`;
+    if (minutes < 1) return "à l'instant";
+    if (heures < 1) return pluriel(minutes, "minute");
+    if (jours < 1) return pluriel(heures, "heure");
+    if (mois < 1) return pluriel(jours, "jour");
+    if (ans < 1) return pluriel(mois, "mois");
+    return pluriel(ans, "an");
+  }
+
   function val(id) { return document.getElementById(id).value.trim(); }
 
   async function toutRafraichir() {
