@@ -13,6 +13,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.LinkedHashMap;
 
 /**
  * Composant MessageManager : les messages privés (table messages).
@@ -58,6 +59,13 @@ public class MessageManager extends Composant implements ServiceMessages {
         requiertStockage.executer("CREATE TABLE IF NOT EXISTS messages ("
                 + "id INTEGER PRIMARY KEY AUTOINCREMENT, de TEXT NOT NULL, a TEXT NOT NULL, "
                 + "texte TEXT NOT NULL, statut TEXT NOT NULL, date TEXT NOT NULL)");
+
+        boolean colonneLu = requiertStockage.lire("PRAGMA table_info(messages)").stream()
+                .anyMatch(colonne -> "lu".equals(colonne.get("name")));
+        if (!colonneLu) {
+            requiertStockage.executer("ALTER TABLE messages ADD COLUMN lu INTEGER NOT NULL DEFAULT 0");
+            requiertStockage.executer("UPDATE messages SET lu = 1");
+        }
     }
 
     @Override
@@ -82,8 +90,20 @@ public class MessageManager extends Composant implements ServiceMessages {
 
     @Override
     public List<Message> conversation(String utilisateur, String autre) {
+        requiertStockage.executer("UPDATE messages SET lu = 1 WHERE de = ? AND a = ? AND statut <> 'demande' AND lu = 0",
+                autre, utilisateur);
         return lireMessages("SELECT * FROM messages WHERE (de = ? AND a = ?) "
                 + "OR (de = ? AND a = ? AND statut <> 'demande') ORDER BY id", utilisateur, autre, autre, utilisateur);
+    }
+
+    @Override
+    public Map<String, Integer> nonLus(String utilisateur) {
+        Map<String, Integer> parAuteur = new LinkedHashMap<>();
+        for (Map<String, Object> l : requiertStockage.lire("SELECT de, COUNT(*) AS n FROM messages "
+                + "WHERE a = ? AND statut <> 'demande' AND lu = 0 GROUP BY de ORDER BY MAX(id) DESC", utilisateur)) {
+            parAuteur.put((String) l.get("de"), ((Number) l.get("n")).intValue());
+        }
+        return parAuteur;
     }
 
     @Override

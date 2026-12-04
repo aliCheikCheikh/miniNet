@@ -102,8 +102,10 @@
         <ul id="amis"></ul>
       </div>
 
-      <div id="rubrique-messages" class="cache">
-        <h2>Demandes de message</h2>
+        <div id="rubrique-messages" class="cache">
+            <h2>Nouveaux messages</h2>
+            <ul id="non-lus"><li class="discret">Aucun nouveau message.</li></ul>
+            <h2>Demandes de message</h2>
         <ul id="demandes"><li class="discret">Aucune demande.</li></ul>
         <h2>Conversation</h2>
         <div class="ligne">
@@ -304,7 +306,7 @@
 
   function ouvrirConversation() {
     interlocuteur = val("interlocuteur");
-    essayer(chargerConversation);
+      essayer(async () => { await chargerConversation(); await chargerNonLus(); });
   }
 
   async function chargerConversation() {
@@ -335,12 +337,36 @@
     const parAuteur = {};
     demandes.forEach(d => (parAuteur[d.de] = parAuteur[d.de] || []).push(d.texte));
     const auteurs = Object.keys(parAuteur);
-    document.getElementById("nb-demandes").textContent = auteurs.length ? "(" + auteurs.length + ")" : "";
-    document.getElementById("demandes").innerHTML = auteurs.length === 0
+      nbDemandes = auteurs.length;
+      majBadgeMessages();
+      document.getElementById("demandes").innerHTML = auteurs.length === 0
       ? '<li class="discret">Aucune demande.</li>'
       : auteurs.map(de => `<li class="ami"><span><strong>${echapper(de)}</strong> : ${echapper(parAuteur[de].join(" / "))}</span>
           <button class="principal" onclick="accepter('${echapper(de)}')">Accepter</button></li>`).join("");
   }
+
+  let nbDemandes = 0, nbNonLus = 0;
+
+  function majBadgeMessages() {
+      const total = nbDemandes + nbNonLus;
+      document.getElementById("nb-demandes").textContent = total ? "(" + total + ")" : "";
+  }
+
+  async function chargerNonLus() {
+      const parAuteur = await api("GET", "/api/messages/nonlus");
+      const auteurs = Object.keys(parAuteur);
+      nbNonLus = auteurs.reduce((somme, de) => somme + parAuteur[de], 0);
+      majBadgeMessages();
+      document.getElementById("non-lus").innerHTML = auteurs.length === 0
+          ? '<li class="discret">Aucun nouveau message.</li>'
+          : auteurs.map(de => `<li class="ami"><span><strong>${echapper(de)}</strong> : ${parAuteur[de]} nouveau(x) message(s)</span>
+          <button class="principal" onclick="choisir('${echapper(de)}')">Lire</button></li>`).join("");
+  }
+
+  function messagesAffiches() {
+      return !document.getElementById("rubrique-messages").classList.contains("cache");
+  }
+
 
   function accepter(de) {
     essayer(async () => {
@@ -362,8 +388,8 @@
   function val(id) { return document.getElementById(id).value.trim(); }
 
   async function toutRafraichir() {
-    await Promise.all([chargerFil(), chargerAmis(), chargerDemandesAmis(), chargerDemandes(), chargerNotifications(), chargerConversation()]);
-  }
+      await Promise.all([chargerFil(), chargerAmis(), chargerDemandesAmis(), chargerDemandes(), chargerNotifications(),
+          (messagesAffiches() ? chargerConversation() : Promise.resolve()).then(chargerNonLus)]);  }
 
   // Rafraîchissement automatique toutes les 3 secondes quand on est connecté
   setInterval(() => { if (moi) toutRafraichir().catch(() => {}); }, 3000);

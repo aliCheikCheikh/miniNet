@@ -117,6 +117,7 @@ public class ApiGateway extends Composant implements ServiceApi {
                     yield Reponse.ok(Map.of("statut", statut));
                 }
                 case "GET /api/messages" -> Reponse.ok(requiertMessages.conversation(moi, r.parametre("avec")));
+                case "GET /api/messages/nonlus" -> Reponse.ok(requiertMessages.nonLus(moi));
                 case "GET /api/demandes" -> Reponse.ok(requiertMessages.demandesRecues(moi));
                 case "POST /api/demandes/accepter" -> {
                     requiertMessages.accepterDemande(moi, r.parametre("de"));
