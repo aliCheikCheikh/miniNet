@@ -56,6 +56,45 @@
   #contenu { flex: 1; min-width: 0; }
   @media (max-width: 700px) { #appli { flex-direction: column; } nav { width: auto; } }
   .cache { display: none !important; }
+  /* Rahaf : liste déroulante « Choisir un ami » */
+  #choix-ami { width: 190px; padding: 7px; border: 1px solid #cfcfd8; border-radius: 4px; font: inherit; background: #ffffff; }
+
+  /* Rahaf : thème violet (bandeau violet, menu et contenu dans des cadres blancs sur fond gris clair) */
+  body { font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; background: #f2f2f5; }
+  header { background: #5b3fa8; }
+  a { color: #5b3fa8; }
+  h2 { color: #5b3fa8; border-bottom: 2px solid #5b3fa8; }
+  #contenu > div, nav { background: #ffffff; border: 1px solid #e0e0e6; border-radius: 6px; padding: 14px 18px; }
+  nav { padding: 6px; }
+  input, textarea { border: 1px solid #cfcfd8; border-radius: 4px; padding: 7px; }
+  button { border-radius: 4px; padding: 6px 14px; }
+  button.principal { background: #5b3fa8; border-color: #5b3fa8; }
+  nav a { border-bottom: 1px solid #eeeeee; color: #333333; }
+  nav a:last-child { border-bottom: none; }
+  nav a.actif { background: #5b3fa8; color: #ffffff; border-radius: 4px; }
+  #fil { background: transparent; padding: 0; }
+  .post .auteur { color: #5b3fa8; cursor: pointer; text-decoration: underline; text-decoration-color: #d6cdee; text-underline-offset: 3px; }
+
+  /* Rahaf : lien « Voir le profil » sous chaque post */
+  .actions { display: flex; gap: 18px; margin-top: 12px; padding-top: 8px; border-top: 1px solid #eeeeee; font-size: 13px; color: #65676b; }
+  .actions span { cursor: pointer; }
+  .actions span:hover { color: #5b3fa8; }
+  .entete-profil { display: flex; align-items: center; gap: 10px; }
+  .bandeau-profil { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;
+                    padding: 8px 12px; background: #f3effa; border-radius: 6px; }
+
+  /* Rahaf : nombre de notifications non vues, à côté de « Notifications » */
+  .badge-n { color: #5b3fa8; font-weight: bold; }
+
+  /* Rahaf : recherche d'un utilisateur en haut du menu */
+  #recherche { margin: 4px 4px 8px; width: calc(100% - 8px); }
+  #resultats-recherche { margin: 0 4px 8px; }
+  #resultats-recherche li { padding: 6px 4px; border-bottom: 1px solid #eeeeee; font-size: 13px; }
+  #resultats-recherche button { font-size: 12px; padding: 2px 8px; margin: 4px 4px 0 0; }
+
+  /* Rahaf : image d'utilisateur sur la page de connexion */
+  #accueil { background: #ffffff; border: 1px solid #e0e0e6; border-radius: 6px; text-align: left; }
+  .icone-utilisateur { display: block; width: 72px; height: 72px; margin: 4px auto 12px; }
 </style>
 </head>
 <body>
@@ -71,6 +110,12 @@
 
   <!-- Connexion / inscription -->
   <section id="accueil">
+    <!-- Rahaf : image d'utilisateur (dessin SVG, pas besoin de fichier image) -->
+    <svg class="icone-utilisateur" viewBox="0 0 72 72" aria-hidden="true">
+      <circle cx="36" cy="36" r="36" fill="#ece7f7"/>
+      <circle cx="36" cy="28" r="12" fill="#5b3fa8"/>
+      <path d="M14 60c3-12 12-18 22-18s19 6 22 18" fill="#5b3fa8"/>
+    </svg>
     <h2>Connexion</h2>
     <label for="nom">Nom d'utilisateur</label>
     <input id="nom" autocomplete="username">
@@ -85,10 +130,13 @@
   <!-- Application : un menu, et une rubrique affichée à la fois -->
   <section id="appli" class="cache">
     <nav>
-      <a href="#" id="menu-fil" class="actif" onclick="afficher('fil'); return false;">Fil d'actualité</a>
+      <!-- Rahaf : recherche d'un utilisateur (avec les routes qui existent déjà) -->
+      <input id="recherche" placeholder="Rechercher un utilisateur…" oninput="rechercher()" autocomplete="off">
+      <ul id="resultats-recherche"></ul>
+      <a href="#" id="menu-fil" class="actif" onclick="voirProfil(null); return false;">Fil d'actualité</a>
       <a href="#" id="menu-amis" onclick="afficher('amis'); return false;">Amis <span id="nb-demandes-amis"></span></a>
       <a href="#" id="menu-messages" onclick="afficher('messages'); return false;">Messages <span id="nb-demandes"></span></a>
-      <a href="#" id="menu-notifications" onclick="afficher('notifications'); return false;">Notifications</a>
+      <a href="#" id="menu-notifications" onclick="afficher('notifications'); return false;">Notifications <span id="nb-notifs" class="badge-n"></span></a>
     </nav>
 
     <div id="contenu">
@@ -119,8 +167,12 @@
         <ul id="demandes"><li class="discret">Aucune demande.</li></ul>
         <h2>Conversation</h2>
         <div class="ligne">
-          <input id="interlocuteur" placeholder="Écrire à (nom)">
-          <button onclick="ouvrirConversation()">Ouvrir</button>
+          <!-- Rahaf : liste déroulante pour choisir un ami (on peut toujours taper un autre nom à côté) -->
+          <select id="choix-ami" onchange="if (this.value) choisir(this.value)">
+            <option value="">Choisir un ami…</option>
+          </select>
+          <!-- Rahaf : plus de bouton « Ouvrir » : on tape un nom puis Entrée (utile pour écrire à quelqu'un qui n'est pas encore ami) -->
+          <input id="interlocuteur" placeholder="ou taper un nom puis Entrée" onkeydown="if (event.key === 'Enter') ouvrirConversation()">
         </div>
         <div class="conversation" id="conversation"><p class="discret">Choisissez un ami ou tapez un nom.</p></div>
         <div class="ligne">
@@ -235,6 +287,7 @@
       document.getElementById("rubrique-" + r).classList.toggle("cache", r !== rubrique);
       document.getElementById("menu-" + r).classList.toggle("actif", r === rubrique);
     }
+    if (rubrique === "notifications") marquerNotificationsVues(); // Rahaf : le badge disparaît
   }
 
   async function entrer() {
@@ -257,18 +310,36 @@
     }, "Post publié.");
   }
 
+  // Rahaf : profil = la personne dont on regarde les posts (null = tout le fil)
+  let profil = null;
+
+  function voirProfil(nom) {
+    profil = nom;
+    afficher("fil");
+    essayer(chargerFil);
+  }
+
   async function chargerFil() {
-    const posts = await api("GET", "/api/fil");
-    document.getElementById("fil").innerHTML = posts.length === 0
+    let posts = await api("GET", "/api/fil");
+    if (profil) posts = posts.filter(p => p.auteur === profil); // Rahaf : profil = seulement ses posts
+    const bandeau = profil
+      ? `<div class="bandeau-profil"><span class="entete-profil">${avatar(profil)}<strong>Posts de ${echapper(profil)}</strong></span>
+           <button onclick="voirProfil(null)">Retour au fil</button></div>`
+      : "";
+    document.getElementById("fil").innerHTML = bandeau + (posts.length === 0
       ? '<p class="discret">Aucun post pour l\'instant. Publiez ou ajoutez des amis.</p>'
-      // Rahaf : un post = une carte (avatar + nom + date relative, puis le texte)
+      // Rahaf : un post = une carte (avatar + nom + date relative, puis le texte, puis Voir le profil)
       : posts.map(p => `<div class="post">
           <div class="entete">${avatar(p.auteur)}
-            <div><div class="auteur">${echapper(p.auteur)}</div><div class="quand" title="${echapper(p.date)}">${ilYa(p.date)}</div></div>
+            <div><div class="auteur" onclick="voirProfil('${echapper(p.auteur)}')">${echapper(p.auteur)}</div><div class="quand" title="${echapper(p.date)}">${ilYa(p.date)}</div></div>
           </div>
           <p>${enrichir(p.texte)}</p>
-        </div>`).join("");
+          <div class="actions">
+            <span onclick="voirProfil('${echapper(p.auteur)}')">Voir le profil</span>
+          </div>
+        </div>`).join(""));
   }
+
 
   // ---- Amis ----
   function demanderAmi() {
@@ -304,8 +375,16 @@
     }, "Ami supprimé.");
   }
 
+  let mesAmis = []; // Rahaf : gardé pour la recherche
+
   async function chargerAmis() {
     const amis = await api("GET", "/api/amis");
+    mesAmis = amis;
+    // Rahaf : on remplit la liste déroulante des conversations avec les amis (route GET /api/amis qui existait déjà)
+    const liste = document.getElementById("choix-ami");
+    liste.innerHTML = '<option value="">Choisir un ami…</option>'
+      + amis.map(a => `<option value="${echapper(a)}">${echapper(a)}</option>`).join("");
+    liste.value = amis.includes(interlocuteur) ? interlocuteur : "";
     document.getElementById("amis").innerHTML = amis.length === 0
       ? '<li class="discret">Pas encore d\'amis.</li>'
       : amis.map(a => `<li class="ami"><span>${echapper(a)}</span><span>
@@ -393,11 +472,50 @@
   }
 
   // ---- Notifications ----
+  // Rahaf : on retient (dans le navigateur) la dernière notification vue, pour afficher « Notifications (n) »
+  let derniereNotif = 0;
+
+  function marquerNotificationsVues() {
+    localStorage.setItem("notifVue-" + moi, derniereNotif);
+    document.getElementById("nb-notifs").textContent = "";
+  }
+
   async function chargerNotifications() {
     const notifs = await api("GET", "/api/notifications");
+    derniereNotif = notifs.length ? notifs[0].id : 0;
+    const vue = Number(localStorage.getItem("notifVue-" + moi) || 0);
+    const nouvelles = notifs.filter(n => n.id > vue).length;
+    if (!document.getElementById("rubrique-notifications").classList.contains("cache")) marquerNotificationsVues();
+    else document.getElementById("nb-notifs").textContent = nouvelles ? "(" + nouvelles + ")" : "";
     document.getElementById("notifications").innerHTML = notifs.length === 0
       ? '<p class="discret">Aucune notification.</p>'
-      : notifs.map(n => `<div class="notif">${echapper(n.texte)} <span class="discret">· ${echapper(n.date)}</span></div>`).join("");
+      // Rahaf : date relative (« il y a 5 minutes »), la date complète reste dans l'info-bulle
+      : notifs.map(n => `<div class="notif">${echapper(n.texte)} <span class="discret" title="${echapper(n.date)}">· ${ilYa(n.date)}</span></div>`).join("");
+  }
+
+  // ---- Recherche ----
+  // Rahaf : on cherche parmi ses amis ; pour un autre nom, on propose de l'ajouter
+  // (c'est le serveur qui vérifie que l'utilisateur existe, avec la route POST /api/amis qui existait déjà).
+  function rechercher() {
+    const texte = val("recherche").toLowerCase();
+    const zone = document.getElementById("resultats-recherche");
+    if (!texte) { zone.innerHTML = ""; return; }
+    const trouves = mesAmis.filter(a => a.toLowerCase().includes(texte));
+    let html = trouves.map(a => `<li><strong>${echapper(a)}</strong><br>
+        <button onclick="voirProfil('${echapper(a)}')">Profil</button><button onclick="choisir('${echapper(a)}')">Écrire</button></li>`).join("");
+    if (trouves.length === 0 && texte !== moi.toLowerCase()) {
+      html += `<li>« ${echapper(val("recherche"))} »<br>
+        <button class="principal" onclick="ajouterDepuisRecherche()">Ajouter en ami</button></li>`;
+    }
+    zone.innerHTML = html;
+  }
+
+  function ajouterDepuisRecherche() {
+    document.getElementById("nouvel-ami").value = val("recherche");
+    document.getElementById("recherche").value = "";
+    document.getElementById("resultats-recherche").innerHTML = "";
+    afficher("amis");
+    demanderAmi();
   }
 
   // ---- Divers ----
