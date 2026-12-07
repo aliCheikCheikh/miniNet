@@ -2,6 +2,8 @@
 
 Prototype du projet ASA (Architecture et styles architecturaux), Master ALMA 2026/2027.
 MiniNet est un petit réseau social construit en composants et connecteurs.
+
+Équipe : Ali Cheikh, Alexis et Rahaf Abdulla (démo).
 Le code suit la description ACME de l'architecture (`docs/MiniNet.acme`).
 
 ## Lancer le projet
